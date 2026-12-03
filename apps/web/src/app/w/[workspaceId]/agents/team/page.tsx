@@ -72,7 +72,7 @@ export default function TeamPage({ params }: { params: Promise<{ workspaceId: st
         </div>
 
         <div className="wizard-foot">
-          <span className="faint">{chosen.size} {chosen.size === 1 ? 'assistant' : 'assistants'}. Routines switch on once a model is connected.</span>
+          <span className="faint">{chosen.size} {chosen.size === 1 ? 'assistant' : 'assistants'}. Each comes with suggested routines, switched off: turn on the ones you want on its Routine tab.</span>
           <button
             className="primary" type="button" disabled={busy || chosen.size === 0}
             onClick={async () => {

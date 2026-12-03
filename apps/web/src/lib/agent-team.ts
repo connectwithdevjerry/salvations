@@ -3,9 +3,11 @@
  *
  * One path for the wizard's role picker and the team page: the role writes
  * itself into the instructions under the business's name, the assistant is
- * filed under the team, and the role's routines are created when there is a
- * chat model to run them. Without one they are simply not made, and the
- * caller says so, rather than a routine that fires into nothing.
+ * filed under the team, and the role's routines are offered when there is a
+ * chat model to run them: made, but switched off. Which of them run, and
+ * spend, is the person's choice on the Routine tab, not the role's. Without
+ * a model they are not made at all, rather than a routine that fires into
+ * nothing.
  */
 import { AgentRepository, ScheduleRepository, WorkspaceRepository } from '@salvations/db';
 import { TEAM_GROUP, roleSystemPrompt, type AssistantRole } from '@salvations/catalog';
@@ -50,6 +52,7 @@ export async function createAssistantFromRole(
         modelBindingId: chat._id,
         prompt: routine.prompt,
         createdBy: input.createdBy,
+        enabled: false,
       });
       routines += 1;
     }

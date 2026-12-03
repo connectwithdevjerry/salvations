@@ -44,6 +44,24 @@ describe.skipIf(URI === undefined || URI === '')('schedules against a real datab
 
   beforeEach(async () => { await db.collection('schedules').deleteMany({}); });
 
+  it('makes a suggested routine switched off, and leaves it out of what the scheduler runs', async () => {
+    const suggestion = await repo.create({
+      name: 'End of day', expression: '0 18 * * 1-5', timeZone: 'UTC', agentId: 'agt_1',
+      modelBindingId: 'mbd_1', prompt: 'Three lines.', createdBy: 'usr_1', enabled: false,
+    });
+    expect(suggestion.enabled).toBe(false);
+    expect((await enabledSchedules(db)).map((s) => s._id)).not.toContain(suggestion._id);
+  });
+
+  it('counts from the moment it is turned on, not from when it was made', async () => {
+    const schedule = await create();
+    await repo.setEnabled(schedule._id, false);
+    const before = new Date();
+    await repo.setEnabled(schedule._id, true);
+    const [row] = await db.collection('schedules').find({ _id: schedule._id } as never).toArray();
+    expect((row?.['lastFiredFor'] as Date).getTime()).toBeGreaterThanOrEqual(before.getTime());
+  });
+
   it('lets exactly one of several simultaneous ticks fire an occurrence', async () => {
     const schedule = await create();
     const occurrence = new Date(Date.now() + 60_000);

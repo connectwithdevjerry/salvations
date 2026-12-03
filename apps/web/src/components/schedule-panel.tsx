@@ -158,7 +158,7 @@ function ScheduleRow({
           <Tile name="gear" />
           <div style={{ minWidth: 0 }}>
             <strong>{schedule.name}</strong>
-            {!schedule.enabled && <span className="badge" style={{ marginLeft: 8 }}>paused</span>}
+            {!schedule.enabled && <span className="badge" style={{ marginLeft: 8 }}>off</span>}
             {schedule.consecutiveFailures > 0 && (
               <span className="badge danger" style={{ marginLeft: 8 }}>
                 {schedule.consecutiveFailures} failed
@@ -180,7 +180,7 @@ function ScheduleRow({
           <p className="faint" style={{ margin: 0 }}>
             {schedule.enabled && schedule.nextRunAt !== undefined
               ? `next ${new Date(schedule.nextRunAt).toLocaleString()}`
-              : schedule.enabled ? 'no upcoming run' : 'paused'}
+              : schedule.enabled ? 'no upcoming run' : 'off: runs only once turned on'}
           </p>
           <div style={{ display: 'flex', gap: 6, marginTop: 8, justifyContent: 'flex-end' }}>
             {schedule.lastRunId !== undefined && (
@@ -200,7 +200,7 @@ function ScheduleRow({
                 } finally { setBusy(false); }
               }}
             >
-              {schedule.enabled ? 'Pause' : 'Resume'}
+              {schedule.enabled ? 'Turn off' : 'Turn on'}
             </button>
             <button
               type="button" className="danger" disabled={busy}

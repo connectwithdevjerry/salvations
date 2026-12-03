@@ -39,12 +39,15 @@ export class ScheduleRepository {
     modelBindingId: string;
     prompt: string;
     createdBy: string;
+    /** Off for a suggestion the person has not chosen; on for one they asked for. */
+    enabled?: boolean;
   }): Promise<ScheduleDoc> {
     const now = new Date();
+    const { enabled = true, ...fields } = input;
     return this.#collection.insertOne({
       _id: newId(IdPrefix.schedule),
-      ...input,
-      enabled: true,
+      ...fields,
+      enabled,
       /*
        * Starts at creation time, not null.
        *
@@ -66,8 +69,13 @@ export class ScheduleRepository {
     await this.#collection.updateOne(
       { _id: id } as never,
       // Re-enabling clears the failure count, otherwise a schedule disabled for
-      // hitting the limit is re-disabled by its very next failure.
-      { $set: { enabled, consecutiveFailures: 0, lastError: null, updatedAt: new Date() } } as never,
+      // hitting the limit is re-disabled by its very next failure. It also
+      // starts counting from now: a routine off for a month and switched on
+      // runs at its next occurrence, not once for every one it was off for.
+      { $set: {
+        enabled, consecutiveFailures: 0, lastError: null, updatedAt: new Date(),
+        ...(enabled ? { lastFiredFor: new Date() } : {}),
+      } } as never,
     );
   }
 

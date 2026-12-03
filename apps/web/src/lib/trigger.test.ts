@@ -62,10 +62,24 @@ describe('the internal envelope', () => {
     expect(verify(SECRET, 'POST', EXECUTE_PATH, '{"runId":"run_9"}', signed).ok).toBe(false);
   });
 
-  it('posts to the configured public origin', async () => {
+  it('posts to the configured public origin off Vercel', async () => {
+    delete process.env['VERCEL_URL'];
     const { calls, fetchFn } = capture();
     await postInternal(EXECUTE_PATH, {}, { fetch: fetchFn, secret: SECRET });
     expect(calls[0]?.url).toBe(`https://app.test${EXECUTE_PATH}`);
+  });
+
+  it('posts to the deployment\'s own address on Vercel, never through the public domain', async () => {
+    // The public domain can sit behind a bot challenge that answers a
+    // server's request with a 403; the deployment's own address cannot.
+    process.env['VERCEL_URL'] = 'salvations-abc123.vercel.app';
+    try {
+      const { calls, fetchFn } = capture();
+      await postInternal(EXECUTE_PATH, {}, { fetch: fetchFn, secret: SECRET });
+      expect(calls[0]?.url).toBe(`https://salvations-abc123.vercel.app${EXECUTE_PATH}`);
+    } finally {
+      delete process.env['VERCEL_URL'];
+    }
   });
 
   it('tolerates a base URL with a trailing slash', async () => {

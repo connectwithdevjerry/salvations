@@ -22,6 +22,22 @@ import { env } from './env';
 export const EXECUTE_PATH = '/api/internal/execute';
 export const SWEEP_PATH = '/api/internal/sweep';
 
+/**
+ * Where the app reaches itself.
+ *
+ * This deployment's own address on Vercel, not the public one: the public
+ * domain can sit behind anything (a CDN, a firewall, a bot challenge, a
+ * redirect), and any of those can stop a server's request to it without a
+ * word. One did: a bot challenge in front of the bare domain answered every
+ * wake-up with a 403, and every run waited for ever. VERCEL_URL is also this
+ * very deployment, so a run is driven by the same code that queued it. Off
+ * Vercel, the configured public address.
+ */
+export function selfBaseUrl(): string {
+  const own = process.env['VERCEL_URL'];
+  return own !== undefined && own !== '' ? `https://${own}` : env().PUBLIC_BASE_URL;
+}
+
 export interface TriggerOptions {
   readonly baseUrl?: string;
   readonly secret?: string;
@@ -42,7 +58,7 @@ export async function postInternal(
   options: TriggerOptions = {},
 ): Promise<Response> {
   const configured = env();
-  const baseUrl = (options.baseUrl ?? configured.PUBLIC_BASE_URL).replace(/\/$/, '');
+  const baseUrl = (options.baseUrl ?? selfBaseUrl()).replace(/\/$/, '');
   const payload = JSON.stringify(body ?? {});
   const headers = sign(options.secret ?? configured.INTERNAL_HMAC_SECRET, 'POST', path, payload);
 

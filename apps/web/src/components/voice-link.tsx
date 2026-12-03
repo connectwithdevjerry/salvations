@@ -9,7 +9,7 @@ import { useSpeak, type Phase } from '@/lib/client/use-speak';
 /**
  * Voice link: speaking to an assistant, as a screen rather than a form.
  *
- * A dark instrument panel around one circle. Everything on it is real: the
+ * An instrument panel around one circle, dark or pale with the app's theme. Everything on it is real: the
  * clock is the session's, the level is the microphone's, the latency is the
  * last reply's, the log is what happened. Where a real panel would show a
  * reading we do not have, this one shows nothing. The transcript sits
@@ -232,10 +232,12 @@ function Orb({ phase, level, analyser }: { phase: Phase; level: number; analyser
       const cy = h / 2;
       const R = Math.min(w, h) * 0.42;
       const { phase: p, level: lv } = state.current;
+      // Read each frame, so switching the theme recolours a screen already open.
+      const c = palette(el);
 
       // Tick ring with headings.
-      ctx.strokeStyle = 'rgba(96,165,250,0.45)';
-      ctx.fillStyle = 'rgba(96,165,250,0.7)';
+      ctx.strokeStyle = `rgba(${c.accent},0.45)`;
+      ctx.fillStyle = `rgba(${c.accent},0.7)`;
       ctx.font = '10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       for (let i = 0; i < 72; i += 1) {
@@ -253,7 +255,7 @@ function Orb({ phase, level, analyser }: { phase: Phase; level: number; analyser
       // Dashed inner ring.
       ctx.setLineDash([3, 9]);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(96,165,250,0.35)';
+      ctx.strokeStyle = `rgba(${c.accent},0.35)`;
       ctx.beginPath(); ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
 
@@ -265,7 +267,7 @@ function Orb({ phase, level, analyser }: { phase: Phase; level: number; analyser
       else span = 1.45;
       const start = -Math.PI / 2 + (p === 'hearing' || p === 'answering' ? spin : 0);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(245,158,11,0.9)';
+      ctx.strokeStyle = `rgba(${c.amber},0.9)`;
       ctx.beginPath(); ctx.arc(cx, cy, R * 0.94, start, start + span * Math.PI); ctx.stroke();
 
       // The sphere.
@@ -277,7 +279,7 @@ function Orb({ phase, level, analyser }: { phase: Phase; level: number; analyser
         const z = pt.x * Math.sin(angle) + pt.z * Math.cos(angle);
         return { x: cx + x * r, y: cy + pt.y * r, z };
       });
-      ctx.strokeStyle = 'rgba(147,197,253,0.14)';
+      ctx.strokeStyle = `rgba(${c.mesh},0.14)`;
       ctx.lineWidth = 0.6;
       for (let i = 0; i < projected.length; i += 1) {
         const a = projected[i]!;
@@ -289,7 +291,7 @@ function Orb({ phase, level, analyser }: { phase: Phase; level: number; analyser
       }
       for (const pt of projected) {
         const depth = (pt.z + 1) / 2;
-        ctx.fillStyle = `rgba(226,232,240,${0.25 + depth * 0.7})`;
+        ctx.fillStyle = `rgba(${c.dot},${0.25 + depth * 0.7})`;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, 0.8 + depth * 1.4, 0, Math.PI * 2); ctx.fill();
       }
       void analyser;
@@ -300,6 +302,21 @@ function Orb({ phase, level, analyser }: { phase: Phase; level: number; analyser
   }, [analyser]);
 
   return <canvas ref={canvas} className="vl-orb" aria-hidden />;
+}
+
+/**
+ * The canvases' colours, from the panel's own variables, so they follow the
+ * theme with the rest of the screen. Each is an "r, g, b" triple.
+ */
+function palette(el: Element): { accent: string; amber: string; dot: string; mesh: string } {
+  const css = getComputedStyle(el);
+  const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  return {
+    accent: read('--vl-accent-rgb', '96, 165, 250'),
+    amber: read('--vl-amber-rgb', '245, 158, 11'),
+    dot: read('--vl-dot-rgb', '226, 232, 240'),
+    mesh: read('--vl-mesh-rgb', '147, 197, 253'),
+  };
 }
 
 /** The microphone's spectrum, as bars. Flat when nothing is being recorded. */
@@ -322,10 +339,11 @@ function Spectrum({ analyser, active }: { analyser: () => AnalyserNode | undefin
       if (a !== undefined) { const data = new Uint8Array(a.frequencyBinCount); a.getByteFrequencyData(data); for (let i = 0; i < 64; i += 1) bins[i] = data[Math.floor((i / 64) * data.length)] ?? 0; }
       else bins.fill(0);
       const bw = w / 64;
+      const { accent } = palette(el);
       for (let i = 0; i < 64; i += 1) {
         const v = (bins[i] ?? 0) / 255;
         const bh = 3 + v * (h - 6);
-        ctx.fillStyle = `rgba(96,165,250,${0.35 + v * 0.65})`;
+        ctx.fillStyle = `rgba(${accent},${0.35 + v * 0.65})`;
         ctx.fillRect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh);
       }
       frame = requestAnimationFrame(draw);

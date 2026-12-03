@@ -1846,6 +1846,9 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 
 .vl {
   --vl-bg: #050a14; --vl-ink: #cfe3ff; --vl-dim: #5b7aa6; --vl-line: rgba(96,165,250,0.35); --vl-amber: #f59e0b;
+  /* Channels, not colours, so a rule or the canvas can pick its own opacity. */
+  --vl-accent-rgb: 96, 165, 250; --vl-amber-rgb: 245, 158, 11; --vl-dot-rgb: 226, 232, 240; --vl-mesh-rgb: 147, 197, 253;
+  --vl-panel: rgba(5, 10, 20, 0.85); --vl-panel-strong: rgba(5, 10, 20, 0.92);
   position: relative; flex: 1; min-height: 0; display: grid;
   grid-template-columns: 260px 1fr 260px; grid-template-rows: auto 1fr auto;
   grid-template-areas: "top top top" "left centre right" "bar bar bar";
@@ -1865,7 +1868,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .vl-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .vl-clock { margin: 0; font-size: 28px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
 .vl-exit { background: transparent; color: var(--vl-amber); border: 1px solid var(--vl-amber); padding: 8px 14px; font: inherit; letter-spacing: 0.18em; font-weight: 700; display: flex; gap: 10px; align-items: center; }
-.vl-exit:hover { background: rgba(245,158,11,0.12); }
+.vl-exit:hover { background: rgba(var(--vl-amber-rgb), 0.12); }
 .vl-exit kbd { font: inherit; font-size: 9px; border: 1px solid var(--vl-amber); padding: 1px 5px; }
 .vl-facts { margin: 0; display: grid; gap: 3px; font-size: 10.5px; }
 .vl-facts div { display: flex; gap: 10px; justify-content: flex-end; }
@@ -1876,12 +1879,12 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .vl-eyebrow { margin: 10px 0 12px; color: var(--vl-dim); font-size: 10.5px; letter-spacing: 0.26em; }
 .vl-vital { margin-bottom: 12px; }
 .vl-vital > div:first-child { display: flex; justify-content: space-between; margin-bottom: 4px; }
-.vl-meter { height: 5px; background: repeating-linear-gradient(90deg, rgba(96,165,250,0.25) 0 6px, transparent 6px 8px); }
-.vl-meter span { display: block; height: 100%; background: #60a5fa; transition: width 120ms linear; }
+.vl-meter { height: 5px; background: repeating-linear-gradient(90deg, rgba(var(--vl-accent-rgb), 0.25) 0 6px, transparent 6px 8px); }
+.vl-meter span { display: block; height: 100%; background: rgb(var(--vl-accent-rgb)); transition: width 120ms linear; }
 .vl-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 10.5px; }
 .vl-log li { display: flex; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--vl-ink); }
 .vl-log li span { color: var(--vl-dim); flex: none; }
-.vl-log li em { font-style: normal; flex: none; color: #60a5fa; }
+.vl-log li em { font-style: normal; flex: none; color: rgb(var(--vl-accent-rgb)); }
 .vl-log li.err, .vl-log li.err em { color: var(--vl-amber); }
 .vl-log li.info { color: var(--vl-dim); }
 .vl-log.right li { justify-content: flex-end; }
@@ -1891,7 +1894,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .vl-small { margin: 6px 0 0; color: var(--vl-dim); font-size: 10.5px; }
 .vl-bar {
   grid-area: bar; margin: 10px 22px 18px; padding: 10px 12px 10px 18px; border: 1px solid var(--vl-ink);
-  display: flex; align-items: center; gap: 16px; background: rgba(5,10,20,0.85); position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 16px; background: var(--vl-panel); position: relative; z-index: 2;
 }
 .vl-bar-state { letter-spacing: 0.2em; font-weight: 700; white-space: nowrap; }
 .vl-bar-copy { flex: 1; color: var(--vl-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.02em; font-size: 12px; }
@@ -1899,14 +1902,14 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .vl-toggle { display: flex; align-items: center; gap: 6px; color: var(--vl-dim); font-size: 10.5px; margin: 0; font-weight: 500; white-space: nowrap; }
 .vl-toggle input { width: auto; }
 .vl-start { background: transparent; color: var(--vl-ink); border: 1px solid var(--vl-ink); padding: 9px 18px; font: inherit; letter-spacing: 0.2em; font-weight: 700; display: flex; gap: 8px; align-items: center; }
-.vl-start:hover:not(:disabled) { background: rgba(96,165,250,0.15); }
+.vl-start:hover:not(:disabled) { background: rgba(var(--vl-accent-rgb), 0.15); }
 .vl-start.live { color: var(--vl-amber); border-color: var(--vl-amber); animation: vl-blink 1.2s ease-in-out infinite; }
-@keyframes vl-blink { 50% { background: rgba(245,158,11,0.18); } }
+@keyframes vl-blink { 50% { background: rgba(var(--vl-amber-rgb), 0.18); } }
 .vl-more { background: transparent; color: var(--vl-ink); border: 1px solid var(--vl-line); width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
 .vl-more[aria-pressed="true"] { border-color: var(--vl-ink); }
 .vl-text {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: 86px; width: min(880px, calc(100% - 44px)); max-height: 55%;
-  border: 1px solid var(--vl-ink); background: rgba(5,10,20,0.92); display: flex; flex-direction: column; z-index: 2;
+  border: 1px solid var(--vl-ink); background: var(--vl-panel-strong); display: flex; flex-direction: column; z-index: 2;
   font-family: var(--mono); font-size: 14px; letter-spacing: 0.02em;
 }
 .vl-text-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--vl-line); }
@@ -1925,6 +1928,24 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
   .vl-bar { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .vl-start.live { animation: none; } }
+
+/* The voice link in light mode: the same instrument panel, pale. Navy ink on
+   a cool white, a deeper blue for the instruments, and amber darkened enough
+   to read on white. Followed from the system unless the person chose, as the
+   app's own colours are. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .vl {
+    --vl-bg: #f3f6fb; --vl-ink: #0f2744; --vl-dim: #5a6f8c; --vl-line: rgba(37, 99, 235, 0.32); --vl-amber: #b45309;
+    --vl-accent-rgb: 37, 99, 235; --vl-amber-rgb: 217, 119, 6; --vl-dot-rgb: 15, 39, 68; --vl-mesh-rgb: 37, 99, 235;
+    --vl-panel: rgba(243, 246, 251, 0.9); --vl-panel-strong: rgba(255, 255, 255, 0.96);
+  }
+}
+:root[data-theme="light"] .vl {
+  --vl-bg: #f3f6fb; --vl-ink: #0f2744; --vl-dim: #5a6f8c; --vl-line: rgba(37, 99, 235, 0.32); --vl-amber: #b45309;
+  --vl-accent-rgb: 37, 99, 235; --vl-amber-rgb: 217, 119, 6; --vl-dot-rgb: 15, 39, 68; --vl-mesh-rgb: 37, 99, 235;
+  --vl-panel: rgba(243, 246, 251, 0.9); --vl-panel-strong: rgba(255, 255, 255, 0.96);
+}
+
 
 /* ---------------------------------------------------------------- legal -- */
 .legal-body { max-width: 760px; margin: 0 auto; padding: 48px 28px 40px; line-height: 1.65; }

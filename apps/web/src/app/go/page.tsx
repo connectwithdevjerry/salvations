@@ -13,9 +13,10 @@ import { Loader } from '@/components/loader';
  * crawler reads. Renders nothing — it exists to redirect.
  *
  * A first visit gets a workspace made for it, named after the person, without
- * being asked. Somebody with no assistant yet is taken straight to building a
- * team: that is the first task, and a page of empty panels would only be a
- * longer route to the same button. Anyone with assistants lands on them.
+ * being asked. Somebody with no assistant yet is taken first to connecting the
+ * apps they will talk to it in, then to building the team: a page of empty
+ * panels would only be a longer route to the same buttons. Anyone with
+ * assistants lands on them.
  *
  * `?to=` names a page inside the workspace instead, so a link can be given
  * out before the workspace id is known: /go?to=admin opens the admin
@@ -46,8 +47,9 @@ export default function Dispatch() {
         const agents = await api.get<{ items: unknown[] }>(`/api/workspaces/${workspaceId}/agents`)
           .then((r) => r.items.length)
           .catch(() => 0);
-        // Nobody yet: the team page, where the first press makes a working team.
-        router.replace(agents === 0 ? `/w/${workspaceId}/agents/team` : `/w/${workspaceId}/agents`);
+        // Nobody yet: connecting Telegram, WhatsApp and the rest comes first,
+        // then the team.
+        router.replace(agents === 0 ? `/w/${workspaceId}/connect` : `/w/${workspaceId}/agents`);
       })
       .catch((caught: unknown) => {
         router.replace(caught instanceof ApiError && caught.status === 401 ? '/signin' : '/');

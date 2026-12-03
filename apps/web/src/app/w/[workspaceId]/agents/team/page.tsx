@@ -23,6 +23,17 @@ export default function TeamPage({ params }: { params: Promise<{ workspaceId: st
     if (plan !== undefined && !plan.active) router.replace(`/w/${workspaceId}/billing?then=team`);
   }, [plan, router, workspaceId]);
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(CORE_ROLE_IDS));
+  // Roles already on the team (the general manager the connect step made, say),
+  // known by the name a role gives its assistant: shown, never made twice.
+  const [have, setHave] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    void api.get<{ items: { name: string }[] }>(`${ws(workspaceId)}/agents`).then((r) => {
+      const names = new Set(r.items.map((a) => a.name));
+      const present = new Set(ROLES.filter((role) => names.has(role.assistantName)).map((role) => role.id));
+      setHave(present);
+      setChosen((current) => new Set([...current].filter((id) => !present.has(id))));
+    }).catch(() => undefined);
+  }, [workspaceId]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -56,15 +67,17 @@ export default function TeamPage({ params }: { params: Promise<{ workspaceId: st
 
         <div className="role-grid">
           {ROLES.map((role) => {
-            const on = chosen.has(role.id);
+            const already = have.has(role.id);
+            const on = already || chosen.has(role.id);
             return (
               <button
                 key={role.id} type="button" className={on ? 'role-card on' : 'role-card'}
-                aria-pressed={on} onClick={() => toggle(role.id)}
+                aria-pressed={on} disabled={already} title={already ? 'Already on your team' : undefined}
+                onClick={() => toggle(role.id)}
               >
                 <span className="role-swatch" style={{ background: role.color }} aria-hidden />
                 <span className="role-name">{role.name}</span>
-                <span className="role-summary">{role.summary}</span>
+                <span className="role-summary">{already ? 'Already on your team.' : role.summary}</span>
                 <span className="role-tick" aria-hidden><Icon name="check" size={13} /></span>
               </button>
             );
@@ -73,6 +86,11 @@ export default function TeamPage({ params }: { params: Promise<{ workspaceId: st
 
         <div className="wizard-foot">
           <span className="faint">{chosen.size} {chosen.size === 1 ? 'assistant' : 'assistants'}. Each comes with suggested routines, switched off: turn on the ones you want on its Routine tab.</span>
+          {chosen.size === 0 && have.size > 0 ? (
+            <button className="primary" type="button" onClick={() => router.push(`/w/${workspaceId}/agents`)}>
+              Just this one for now <Icon name="arrow" size={15} />
+            </button>
+          ) : (
           <button
             className="primary" type="button" disabled={busy || chosen.size === 0}
             onClick={async () => {
@@ -88,6 +106,7 @@ export default function TeamPage({ params }: { params: Promise<{ workspaceId: st
           >
             {busy ? 'Creating…' : `Create ${chosen.size === 1 ? 'this assistant' : `these ${chosen.size}`}`} <Icon name="arrow" size={15} />
           </button>
+          )}
         </div>
       </div>
     </div>

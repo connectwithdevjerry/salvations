@@ -17,7 +17,7 @@ import { daysLeft, type PlanState } from '@/lib/client/use-plan';
  * would put the whole system in PCI-DSS scope, and no amount of care here
  * would take it back out.
  *
- * `?then=team` or `?then=new` says where the person was going: a trial that
+ * `?then=team`, `?then=new` or `?then=connect` says where the person was going: a trial that
  * starts sends them straight on to make their assistants.
  */
 
@@ -66,6 +66,7 @@ export default function BillingPage({
 
   const onward = () => {
     if (then === 'team' || then === 'new') router.push(`/w/${workspaceId}/agents/${then}`);
+    else if (then === 'connect') router.push(`/w/${workspaceId}/connect`);
     else reload();
   };
 

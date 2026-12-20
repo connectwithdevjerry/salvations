@@ -24,3 +24,8 @@ export const verificationMail = (code: string, appName = 'YASHAYAH') => ({
   subject: `${code} is your ${appName} verification code`,
   text: `Your ${appName} verification code is ${code}.\n\nIt works for ten minutes. If you did not ask for it, ignore this message.`,
 });
+
+export const passwordResetMail = (code: string, appName = 'YASHAYAH') => ({
+  subject: `${code} is your ${appName} password reset code`,
+  text: `Your ${appName} password reset code is ${code}.\n\nEnter it with your new password within ten minutes. If you did not ask to reset your password, ignore this message: your password has not changed.`,
+});

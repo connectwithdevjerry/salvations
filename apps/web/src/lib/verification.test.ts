@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codeHash, isCodeShaped, newCode, verificationMail } from './verification';
+import { codeHash, isCodeShaped, newCode, passwordResetMail, verificationMail } from './verification';
 
 describe('verification codes', () => {
   it('are six digits', () => {
@@ -17,5 +17,14 @@ describe('verification codes', () => {
   it('put the code in the subject, where a phone shows it without opening the mail', () => {
     expect(verificationMail('493021').subject.startsWith('493021')).toBe(true);
     expect(verificationMail('493021').text).toContain('493021');
+  });
+});
+
+describe('the password reset mail', () => {
+  it('carries the code in the subject and body, and says an unasked-for one changes nothing', () => {
+    const mail = passwordResetMail('042137');
+    expect(mail.subject).toContain('042137');
+    expect(mail.text).toContain('042137');
+    expect(mail.text).toMatch(/has not changed/);
   });
 });

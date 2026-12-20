@@ -86,7 +86,10 @@ export default function SignInPage() {
             />
           </div>
           <div>
-            <label htmlFor="password">Password</label>
+            <div className="label-row">
+              <label htmlFor="password">Password</label>
+              <Link href="/forgot" className="label-link">Forgot password?</Link>
+            </div>
             <PasswordInput
               id="password" autoComplete="current-password" required
               value={password} onChange={(e) => setPassword(e.target.value)}

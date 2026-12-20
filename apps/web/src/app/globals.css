@@ -2014,3 +2014,9 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .verify-gate-card > p { margin: 0 0 16px; line-height: 1.5; }
 .verify-gate-foot { margin: 18px 0 0 !important; font-size: 12.5px; }
 .verify-gate-foot button.link { font-size: 12.5px; }
+
+/* A label with a link at its right end, such as "Forgot password?". */
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; max-width: 440px; }
+.label-row label { margin-bottom: 5px; }
+.label-link { font-size: 12.5px; color: var(--accent); text-decoration: none; }
+.label-link:hover { text-decoration: underline; }
